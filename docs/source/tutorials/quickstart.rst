@@ -1,411 +1,583 @@
-==========
-Quickstart
-==========
-
-.. note::
-
-  Before proceeding, install Manim and make sure it is running properly by
-  following the steps in :doc:`../installation`. For
-  information on using Manim with Jupyterlab or Jupyter notebook, go to the
-  documentation for the
-  :meth:`IPython magic command <manim.utils.ipython_magic.ManimMagic.manim>`,
-  ``%%manim``.
-
-
-.. important::
-
-  If you installed Manim in the recommended way, using the
-  Python management tool ``uv``, then you either need to make sure the corresponding
-  virtual environment is activated (follow the instructions printed on running ``uv venv``),
-  or you need to remember to prefix the ``manim`` command in the console with ``uv run``;
-  that is, ``uv run manim ...``.
-
-Overview
-********
-
-This quickstart guide will lead you through creating a sample project using Manim: an animation
-engine for precise programmatic animations.
-
-First, you will use a command line
-interface to create a ``Scene``, the class through which Manim generates videos.
-In the ``Scene`` you will animate a circle. Then you will add another ``Scene`` showing
-a square transforming into a circle. This will be your introduction to Manim's animation ability.
-Afterwards, you will position multiple mathematical objects (``Mobject``\s). Finally, you
-will learn the ``.animate`` syntax, a powerful feature that animates the methods you
-use to modify ``Mobject``\s.
-
-
-Starting a new project
-**********************
-
-Start by creating a new folder::
-
-   manim init project my-project --default
-
-The ``my-project`` folder is the root folder for your project. It contains all the files that Manim needs to function,
-as well as any output that your project produces.
-
-
-Animating a circle
-******************
-
-1. Open a text editor, such as Notepad. Open the file ``main.py`` in the ``my-project`` folder.
-   It should look something like this:
-
-   .. code-block:: python
-
-     from manim import *
-
-
-     class CreateCircle(Scene):
-         def construct(self):
-             circle = Circle()  # create a circle
-             circle.set_fill(PINK, opacity=0.5)  # set the color and transparency
-             self.play(Create(circle))  # show the circle on screen
-
-
-2. Open the command line, navigate to your project folder, and execute
-   the following command:
-
-   .. code-block:: bash
-
-     manim -pql main.py CreateCircle
-
-Manim will output rendering information, then create an MP4 file.
-Your default movie player will play the MP4 file, displaying the following animation.
-
-.. manim:: CreateCircle
-   :hide_source:
-
-   class CreateCircle(Scene):
-       def construct(self):
-           circle = Circle()                   # create a circle
-           circle.set_fill(PINK, opacity=0.5)  # set the color and transparency
-           self.play(Create(circle))     # show the circle on screen
-
-If you see an animation of a pink circle being drawn, congratulations!
-You just wrote your first Manim scene from scratch.
-
-If you get an error
-message instead, you do not see a video, or if the video output does not
-look like the preceding animation, it is likely that Manim has not been
-installed correctly. Please refer to our :doc:`FAQ section </faq/index>`
-for help with the most common issues.
-
-
-***********
-Explanation
-***********
-
-Let's go over the script you just executed line by line to see how Manim was
-able to draw the circle.
-
-The first line imports all of the contents of the library:
-
-.. code-block:: python
-
-   from manim import *
-
-This is the recommended way of using Manim, as a single script often uses
-multiple names from the Manim namespace. In your script, you imported and used
-``Scene``, ``Circle``, ``PINK`` and ``Create``.
-
-Now let's look at the next two lines:
-
-.. code-block:: python
-
-   class CreateCircle(Scene):
-       def construct(self):
-           [...]
-
-Most of the time, the code for scripting an animation is entirely contained within
-the :meth:`~.Scene.construct` method of a :class:`.Scene` class.
-Inside :meth:`~.Scene.construct`, you can create objects, display them on screen, and animate them.
-
-The next two lines create a circle and set its color and opacity:
-
-.. code-block:: python
-
-           circle = Circle()  # create a circle
-           circle.set_fill(PINK, opacity=0.5)  # set the color and transparency
-
-Finally, the last line uses the animation :class:`.Create` to display the
-circle on your screen:
-
-.. code-block:: python
-
-           self.play(Create(circle))  # show the circle on screen
-
-.. tip:: All animations must reside within the :meth:`~.Scene.construct` method of a
-         class derived from :class:`.Scene`.  Other code, such as auxiliary
-         or mathematical functions, may reside outside the class.
-
-
-Transforming a square into a circle
-***********************************
-
-With our circle animation complete, let's move on to something a little more complicated.
-
-1. Open ``scene.py``, and add the following code snippet below the ``CreateCircle`` class:
-
-.. code-block:: python
-
-   class SquareToCircle(Scene):
-       def construct(self):
-           circle = Circle()  # create a circle
-           circle.set_fill(PINK, opacity=0.5)  # set color and transparency
-
-           square = Square()  # create a square
-           square.rotate(PI / 4)  # rotate a certain amount
-
-           self.play(Create(square))  # animate the creation of the square
-           self.play(Transform(square, circle))  # interpolate the square into the circle
-           self.play(FadeOut(square))  # fade out animation
-
-2. Render ``SquareToCircle`` by running the following command in the command line:
-
-.. code-block:: bash
-
-   manim -pql scene.py SquareToCircle
-
-The following animation will render:
-
-.. manim:: SquareToCircle2
-   :hide_source:
-
-   class SquareToCircle2(Scene):
-       def construct(self):
-           circle = Circle()  # create a circle
-           circle.set_fill(PINK, opacity=0.5)  # set color and transparency
-
-           square = Square()  # create a square
-           square.rotate(PI / 4)  # rotate a certain amount
-
-           self.play(Create(square))  # animate the creation of the square
-           self.play(Transform(square, circle))  # interpolate the square into the circle
-           self.play(FadeOut(square))  # fade out animation
-
-This example shows one of the primary features of Manim: the ability to
-implement complicated and mathematically intensive animations (such as cleanly
-interpolating between two geometric shapes) with just a few lines of code.
-
-
-Positioning ``Mobject``\s
-*************************
-
-Next, let's go over some basic techniques for positioning ``Mobject``\s.
-
-1. Open ``scene.py``, and add the following code snippet below the ``SquareToCircle`` class:
-
-.. code-block:: python
-
-   class SquareAndCircle(Scene):
-       def construct(self):
-           circle = Circle()  # create a circle
-           circle.set_fill(PINK, opacity=0.5)  # set the color and transparency
-
-           square = Square()  # create a square
-           square.set_fill(BLUE, opacity=0.5)  # set the color and transparency
-
-           square.next_to(circle, RIGHT, buff=0.5)  # set the position
-           self.play(Create(circle), Create(square))  # show the shapes on screen
-
-2. Render ``SquareAndCircle`` by running the following command in the command line:
-
-.. code-block:: bash
-
-   manim -pql scene.py SquareAndCircle
-
-The following animation will render:
-
-.. manim:: SquareAndCircle2
-   :hide_source:
-
-   class SquareAndCircle2(Scene):
-       def construct(self):
-           circle = Circle()  # create a circle
-           circle.set_fill(PINK, opacity=0.5)  # set the color and transparency
-
-           square = Square() # create a square
-           square.set_fill(BLUE, opacity=0.5) # set the color and transparency
-
-           square.next_to(circle, RIGHT, buff=0.5) # set the position
-           self.play(Create(circle), Create(square))  # show the shapes on screen
-
-``next_to`` is a ``Mobject`` method for positioning ``Mobject``\s.
-
-We first specified
-the pink circle as the square's reference point by passing ``circle`` as the method's first argument.
-The second argument is used to specify the direction the ``Mobject`` is placed relative to the reference point.
-In this case, we set the direction to ``RIGHT``, telling Manim to position the square to the right of the circle.
-Finally, ``buff=0.5`` applied a small distance buffer between the two objects.
-
-Try changing ``RIGHT`` to ``LEFT``, ``UP``, or ``DOWN`` instead, and see how that changes the position of the square.
-
-Using positioning methods, you can render a scene with multiple ``Mobject``\s,
-setting their locations in the scene using coordinates or positioning them
-relative to each other.
-
-For more information on ``next_to`` and other positioning methods, check out the
-list of :class:`.Mobject` methods in our reference manual.
-
-
-Using ``.animate`` syntax to animate methods
-********************************************
-
-The final lesson in this tutorial is using ``.animate``, a ``Mobject`` method which
-animates changes you make to a ``Mobject``. When you prepend ``.animate`` to any
-method call that modifies a ``Mobject``, the method becomes an animation which
-can be played using ``self.play``. Let's return to ``SquareToCircle`` to see the
-differences between using methods when creating a ``Mobject``,
-and animating those method calls with ``.animate``.
-
-1. Open ``scene.py``, and add the following code snippet below the ``SquareAndCircle`` class:
-
-.. code-block:: python
-
-   class AnimatedSquareToCircle(Scene):
-       def construct(self):
-           circle = Circle()  # create a circle
-           square = Square()  # create a square
-
-           self.play(Create(square))  # show the square on screen
-           self.play(square.animate.rotate(PI / 4))  # rotate the square
-           self.play(Transform(square, circle))  # transform the square into a circle
-           self.play(
-               square.animate.set_fill(PINK, opacity=0.5)
-           )  # color the circle on screen
-
-2. Render ``AnimatedSquareToCircle`` by running the following command in the command line:
-
-.. code-block:: bash
-
-   manim -pql scene.py AnimatedSquareToCircle
-
-The following animation will render:
-
-.. manim:: AnimatedSquareToCircle2
-   :hide_source:
-
-   class AnimatedSquareToCircle2(Scene):
-       def construct(self):
-           circle = Circle()  # create a circle
-           square = Square()  # create a square
-
-           self.play(Create(square))  # show the square on screen
-           self.play(square.animate.rotate(PI / 4))  # rotate the square
-           self.play(Transform(square, circle))  # transform the square into a circle
-           self.play(square.animate.set_fill(PINK, opacity=0.5))  # color the circle on screen
-
-The first ``self.play`` creates the square. The second animates rotating it 45 degrees.
-The third transforms the square into a circle, and the last colors the circle pink.
-Although the end result is the same as that of ``SquareToCircle``, ``.animate`` shows
-``rotate`` and ``set_fill`` being applied to the ``Mobject`` dynamically, instead of creating them
-with the changes already applied.
-
-Try other methods, like ``flip`` or ``shift``, and see what happens.
-
-3. Open ``scene.py``, and add the following code snippet below the ``AnimatedSquareToCircle`` class:
-
-.. code-block:: python
-
-   class DifferentRotations(Scene):
-       def construct(self):
-           left_square = Square(color=BLUE, fill_opacity=0.7).shift(2 * LEFT)
-           right_square = Square(color=GREEN, fill_opacity=0.7).shift(2 * RIGHT)
-           self.play(
-               left_square.animate.rotate(PI), Rotate(right_square, angle=PI), run_time=2
-           )
-           self.wait()
-
-4. Render ``DifferentRotations`` by running the following command in the command line:
-
-.. code-block:: bash
-
-   manim -pql scene.py DifferentRotations
-
-The following animation will render:
-
-.. manim:: DifferentRotations2
-   :hide_source:
-
-   class DifferentRotations2(Scene):
-       def construct(self):
-           left_square = Square(color=BLUE, fill_opacity=0.7).shift(2*LEFT)
-           right_square = Square(color=GREEN, fill_opacity=0.7).shift(2*RIGHT)
-           self.play(left_square.animate.rotate(PI), Rotate(right_square, angle=PI), run_time=2)
-           self.wait()
-
-This ``Scene`` illustrates the quirks of ``.animate``. When using ``.animate``, Manim
-actually takes a ``Mobject``'s starting state and its ending state and interpolates the two.
-In the ``AnimatedSquareToCircle`` class, you can observe this when the square rotates:
-the corners of the square appear to contract slightly as they move into the positions required
-for the first square to transform into the second one.
-
-In ``DifferentRotations``, the difference between ``.animate``'s interpretation of rotation and the
-``Rotate`` method is far more apparent. The starting and ending states of a ``Mobject`` rotated 180 degrees
-are the same, so ``.animate`` tries to interpolate two identical objects and the result is the left square.
-If you find that your own usage of ``.animate`` is causing similar unwanted behavior, consider
-using conventional animation methods like the right square, which uses ``Rotate``.
-
-
-``Transform`` vs ``ReplacementTransform``
-*****************************************
-The difference between ``Transform`` and ``ReplacementTransform`` is that ``Transform(mob1, mob2)`` transforms the points
-(as well as other attributes like color) of ``mob1`` into the points/attributes of ``mob2``.
-
-``ReplacementTransform(mob1, mob2)`` on the other hand literally replaces ``mob1`` on the scene with ``mob2``.
-
-The use of ``ReplacementTransform`` or ``Transform`` is mostly up to personal preference. They can be used to accomplish the same effect, as shown below.
-
-.. code-block:: python
-
-    class TwoTransforms(Scene):
-        def transform(self):
-            a = Circle()
-            b = Square()
-            c = Triangle()
-            self.play(Transform(a, b))
-            self.play(Transform(a, c))
-            self.play(FadeOut(a))
-
-        def replacement_transform(self):
-            a = Circle()
-            b = Square()
-            c = Triangle()
-            self.play(ReplacementTransform(a, b))
-            self.play(ReplacementTransform(b, c))
-            self.play(FadeOut(c))
-
-        def construct(self):
-            self.transform()
-            self.wait(0.5)  # wait for 0.5 seconds
-            self.replacement_transform()
-
-
-However, in some cases it is more beneficial to use ``Transform``, like when you are transforming several mobjects one after the other.
-The code below avoids having to keep a reference to the last mobject that was transformed.
-
-.. manim:: TransformCycle
-
-    class TransformCycle(Scene):
-        def construct(self):
-            a = Circle()
-            t1 = Square()
-            t2 = Triangle()
-            self.add(a)
-            self.wait()
-            for t in [t1,t2]:
-                self.play(Transform(a,t))
-
-************
-You're done!
-************
-
-With a working installation of Manim and this sample project under your belt,
-you're ready to start creating animations of your own.  To learn
-more about what Manim is doing under the hood, move on to the next tutorial:
-:doc:`output_and_config`.  For an overview of
-Manim's features, as well as its configuration and other settings, check out the
-other :doc:`Tutorials <../tutorials/index>`.  For a list of all available features, refer to the
-:doc:`../reference` page.
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Knight — 30s Cinematic</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Georgia,serif}
+  canvas{display:block}
+  #quote{
+    position:fixed;left:50%;bottom:10%;transform:translateX(-50%);
+    color:#e8d9b5;font-size:clamp(18px,2.4vw,34px);letter-spacing:.08em;
+    text-shadow:0 0 24px rgba(255,170,80,.65),0 0 60px rgba(255,120,40,.35);
+    opacity:0;transition:opacity 1.4s;text-align:center;white-space:nowrap;
+    pointer-events:none;
+  }
+  #quote span{opacity:0}
+  #hint{position:fixed;top:10px;left:50%;transform:translateX(-50%);
+    color:#555;font:11px monospace;opacity:.6}
+</style>
+</head>
+<body>
+<div id="hint">30s loop · Three.js + PBR + Bloom</div>
+<div id="quote"></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { FilmPass } from 'three/addons/postprocessing/FilmPass.js';
+
+/* ============================================================
+   1. РЕНДЕРЕР, СЦЕНА, КАМЕРА
+   ============================================================ */
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x000000, 0.06);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 1.15, 4.2);
+camera.lookAt(0, 1.0, 0);
+
+/* ============================================================
+   2. ПРОЦЕДУРНЫЕ PBR-ТЕКСТУРЫ (генерируются на Canvas 2048²)
+   ============================================================ */
+const TEX_SIZE = 2048;
+
+// -------- утилиты шума --------
+function makeNoise(seed=1){
+  let s = seed;
+  return ()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646; };
+}
+function valueNoise2D(w,h,scale,seed=1){
+  const rnd = makeNoise(seed);
+  const g = new Float32Array((scale+1)*(scale+1));
+  for(let i=0;i<g.length;i++) g[i]=rnd();
+  const data = new Float32Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const fx=x/w*scale, fy=y/h*scale;
+    const x0=Math.floor(fx), y0=Math.floor(fy);
+    const x1=Math.min(x0+1,scale), y1=Math.min(y0+1,scale);
+    const tx=fx-x0, ty=fy-y0;
+    const sx=tx*tx*(3-2*tx), sy=ty*ty*(3-2*ty);
+    const a=g[y0*(scale+1)+x0], b=g[y0*(scale+1)+x1];
+    const c=g[y1*(scale+1)+x0], d=g[y1*(scale+1)+x1];
+    data[y*w+x] = (a*(1-sx)+b*sx)*(1-sy) + (c*(1-sx)+d*sx)*sy;
+  }
+  return data;
+}
+function fbm2D(w,h,baseScale,octaves,seed=1){
+  const out = new Float32Array(w*h);
+  let amp=0.5, sc=baseScale;
+  for(let o=0;o<octaves;o++){
+    const n = valueNoise2D(w,h,sc,seed+o*13);
+    for(let i=0;i<out.length;i++) out[i]+=n[i]*amp;
+    amp*=0.5; sc*=2;
+  }
+  return out;
+}
+
+// -------- Canvas-хелпер --------
+function makeCanvas(size=TEX_SIZE){
+  const c=document.createElement('canvas'); c.width=c.height=size;
+  return [c, c.getContext('2d')];
+}
+
+// ============================================================
+//  ТЕКСТУРА 1: СТАЛЬ (albedo + normal + roughness)
+// ============================================================
+function buildSteelTextures(){
+  const S = TEX_SIZE;
+  // --- Albedo ---
+  const [ca,ax] = makeCanvas(S);
+  const base = ax.createImageData(S,S);
+  const large = fbm2D(S,S,6,5,7);
+  const mid   = fbm2D(S,S,40,4,21);
+  const fine  = fbm2D(S,S,220,3,42);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const i=(y*S+x), k=i*4;
+    // базовый серо-стальной
+    let r=0.30, g=0.32, b=0.36;
+    // патина / потёртости
+    const patina = Math.max(0, large[i]-0.55)*1.6;
+    r += patina*0.06; g += patina*0.05; b += patina*0.03;
+    // микро-царапины
+    const scr = Math.max(0, mid[i]-0.62)*1.8;
+    r += scr*0.12; g += scr*0.12; b += scr*0.13;
+    // зерно
+    const gr = fine[i]*0.06;
+    r+=gr; g+=gr; b+=gr;
+    // затемнение в "углублениях"
+    const cav = Math.max(0, 0.45-large[i])*0.9;
+    r-=cav*0.15; g-=cav*0.15; b-=cav*0.14;
+    base.data[k]  =Math.max(0,Math.min(255,r*255));
+    base.data[k+1]=Math.max(0,Math.min(255,g*255));
+    base.data[k+2]=Math.max(0,Math.min(255,b*255));
+    base.data[k+3]=255;
+  }
+  ax.putImageData(base,0,0);
+  // --- Гравировка (клёпки и линии) ---
+  ax.globalAlpha=0.55;
+  ax.strokeStyle='#1a1c20';
+  for(let i=0;i<60;i++){
+    const y=Math.random()*S;
+    ax.beginPath(); ax.moveTo(0,y);
+    ax.lineTo(S,y+(Math.random()-0.5)*8);
+    ax.lineWidth=1+Math.random()*1.5;
+    ax.stroke();
+  }
+  ax.globalAlpha=1;
+  // клёпки
+  for(let i=0;i<400;i++){
+    const x=Math.random()*S, y=Math.random()*S, r=3+Math.random()*4;
+    const g=ax.createRadialGradient(x-r*0.3,y-r*0.3,0,x,y,r);
+    g.addColorStop(0,'#9aa0a8'); g.addColorStop(0.6,'#4a4e54');
+    g.addColorStop(1,'#101214');
+    ax.fillStyle=g; ax.beginPath(); ax.arc(x,y,r,0,Math.PI*2); ax.fill();
+  }
+
+  // --- Normal map из высот (fbm) ---
+  const h = fbm2D(S,S,60,5,99);
+  const [cn,nx] = makeCanvas(S);
+  const norm = nx.createImageData(S,S);
+  const strength = 8.0;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const i=y*S+x, k=i*4;
+    const L=h[y*S+((x-1+S)%S)], R=h[y*S+((x+1)%S)];
+    const U=h[((y-1+S)%S)*S+x], D=h[((y+1)%S)*S+x];
+    let nxv=(L-R)*strength, nyv=(U-D)*strength, nzv=1.0;
+    const len=Math.hypot(nxv,nyv,nzv);
+    norm.data[k]  =(nxv/len*0.5+0.5)*255;
+    norm.data[k+1]=(nyv/len*0.5+0.5)*255;
+    norm.data[k+2]=(nzv/len*0.5+0.5)*255;
+    norm.data[k+3]=255;
+  }
+  nx.putImageData(norm,0,0);
+
+  // --- Roughness ---
+  const [cr,rx] = makeCanvas(S);
+  const rough = rx.createImageData(S,S);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const i=y*S+x, k=i*4;
+    // базово гладкий, пятна патины повышают roughness
+    let r=0.28 + Math.max(0,large[i]-0.55)*0.9 + mid[i]*0.15;
+    r = Math.min(1,Math.max(0.1,r));
+    const v=r*255;
+    rough.data[k]=rough.data[k+1]=rough.data[k+2]=v;
+    rough.data[k+3]=255;
+  }
+  rx.putImageData(rough,0,0);
+
+  const toTex = (canvas, srgb=false)=>{
+    const t=new THREE.CanvasTexture(canvas);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;
+    t.anisotropy=16;
+    if(srgb) t.colorSpace=THREE.SRGBColorSpace;
+    return t;
+  };
+  return {
+    albedo: toTex(ca,true),
+    normal: toTex(cn,false),
+    rough : toTex(cr,false)
+  };
+}
+
+// ============================================================
+//  ТЕКСТУРА 2: ТКАНЬ ПЛАЩА (бордовый бархат с вышивкой)
+// ============================================================
+function buildClothTextures(){
+  const S=TEX_SIZE;
+  const [ca,ax]=makeCanvas(S);
+  const large=fbm2D(S,S,8,5,3);
+  const weave=fbm2D(S,S,300,3,7);
+  const img=ax.createImageData(S,S);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const i=y*S+x,k=i*4;
+    // бордовый бархат
+    let r=0.30, g=0.06, b=0.07;
+    r += large[i]*0.10; g += large[i]*0.03;
+    const w = weave[i]*0.06;
+    r+=w; g+=w; b+=w;
+    img.data[k]  =Math.min(255,r*255);
+    img.data[k+1]=Math.min(255,g*255);
+    img.data[k+2]=Math.min(255,b*255);
+    img.data[k+3]=255;
+  }
+  ax.putImageData(img,0,0);
+  // золотая вышивка по краю
+  ax.strokeStyle='#b8902e'; ax.lineWidth=6; ax.globalAlpha=.85;
+  ax.strokeRect(S*0.04,S*0.04,S*0.92,S*0.92);
+  ax.lineWidth=2;
+  for(let i=0;i<80;i++){
+    const x=S*0.05+Math.random()*S*0.9;
+    const y=S*0.05+Math.random()*S*0.9;
+    ax.beginPath(); ax.arc(x,y,3,0,Math.PI*2); ax.stroke();
+  }
+  ax.globalAlpha=1;
+
+  const toTex=(c,s=false)=>{const t=new THREE.CanvasTexture(c);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=16;
+    if(s)t.colorSpace=THREE.SRGBColorSpace; return t;};
+  return { albedo: toTex(ca,true) };
+}
+
+/* ============================================================
+   3. РЫЦАРЬ (собираем из примитивов, со сглаживанием)
+   ============================================================ */
+const steelTex = buildSteelTextures();
+const clothTex = buildClothTextures();
+
+const knight = new THREE.Group();
+
+// --- Материалы ---
+const matSteel = new THREE.MeshStandardMaterial({
+  map: steelTex.albedo,
+  normalMap: steelTex.normal,
+  normalScale: new THREE.Vector2(1.4,1.4),
+  roughnessMap: steelTex.rough,
+  metalness: 1.0,
+  roughness: 1.0,
+  color: 0xb8bcc4,
+  envMapIntensity: 1.5
+});
+
+const matDarkSteel = matSteel.clone();
+matDarkSteel.color = new THREE.Color(0x4a4e56);
+
+const matCloth = new THREE.MeshStandardMaterial({
+  map: clothTex.albedo,
+  color: 0x8a1c20,
+  roughness: 0.95,
+  metalness: 0.0,
+  side: THREE.DoubleSide
+});
+
+// --- Хелпер: сфера ---
+function sphere(r, seg=48){ return new THREE.SphereGeometry(r,seg,seg); }
+
+// --- Шлем ---
+const helmet = new THREE.Mesh(sphere(0.34, 64), matSteel);
+helmet.scale.set(1,1.15,1.05);
+helmet.position.y=1.72; helmet.castShadow=true; helmet.receiveShadow=true;
+knight.add(helmet);
+
+// гребень шлема
+const crest = new THREE.Mesh(new THREE.TorusGeometry(0.20,0.035,24,64,Math.PI), matDarkSteel);
+crest.rotation.z=Math.PI/2; crest.rotation.y=Math.PI/2;
+crest.position.set(0,1.88,0); crest.castShadow=true;
+knight.add(crest);
+
+// визор (светящаяся щель)
+const visorMat = new THREE.MeshBasicMaterial({ color:0xff7a1a });
+const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36,0.03,0.05), visorMat);
+visor.position.set(0,1.74,0.31); knight.add(visor);
+
+// --- Торс / кираса ---
+const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.40,0.75,48,4), matSteel);
+torso.position.y=1.10; torso.castShadow=true; torso.receiveShadow=true;
+knight.add(torso);
+
+// грудная пластина
+const chest = new THREE.Mesh(new THREE.SphereGeometry(0.36,64,32,0,Math.PI*2,0,Math.PI*0.6), matSteel);
+chest.scale.set(1,0.9,0.65);
+chest.position.set(0,1.30,0.08);
+chest.castShadow=true; knight.add(chest);
+
+// --- Наплечники ---
+for(const s of [-1,1]){
+  const pad=new THREE.Mesh(sphere(0.20,48),matSteel);
+  pad.scale.set(1,0.8,1);
+  pad.position.set(s*0.42,1.38,0);
+  pad.castShadow=true; knight.add(pad);
+}
+
+// --- Руки ---
+for(const s of [-1,1]){
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.12,0.62,32),matSteel);
+  arm.position.set(s*0.46,1.02,0);
+  arm.rotation.z=s*0.10;
+  arm.castShadow=true; knight.add(arm);
+  const fore=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.40,32),matSteel);
+  fore.position.set(s*0.52,0.62,0.02);
+  fore.rotation.z=s*0.05;
+  fore.castShadow=true; knight.add(fore);
+  const fist=new THREE.Mesh(sphere(0.12,32),matDarkSteel);
+  fist.position.set(s*0.55,0.38,0.02);
+  fist.castShadow=true; knight.add(fist);
+}
+
+// --- Ноги ---
+for(const s of [-1,1]){
+  const thigh=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.16,0.55,32),matSteel);
+  thigh.position.set(s*0.15,0.42,0); thigh.castShadow=true; knight.add(thigh);
+  const shin=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.14,0.50,32),matDarkSteel);
+  shin.position.set(s*0.15,-0.05,0); shin.castShadow=true; knight.add(shin);
+  const boot=new THREE.Mesh(new THREE.BoxGeometry(0.20,0.14,0.30),matDarkSteel);
+  boot.position.set(s*0.15,-0.32,0.06); boot.castShadow=true; knight.add(boot);
+}
+
+// --- Плащ (плоскость с волнистым краем через шейдер) ---
+const cloakGeo = new THREE.PlaneGeometry(1.0,1.6,32,48);
+const cloakMat = matCloth.clone();
+cloakMat.onBeforeCompile = (sh)=>{
+  sh.uniforms.time = { value: 0 };
+  cloakMat.userData.sh = sh;
+  sh.vertexShader = 'uniform float time;\n'+sh.vertexShader.replace(
+    '#include <begin_vertex>',
+    `#include <begin_vertex>
+     float w = sin(position.x*5.0 + time*2.2)*0.04
+             + sin(position.y*4.0 + time*1.7)*0.03;
+     transformed.z += w * (1.0-position.y*0.4);`
+  );
+};
+const cloak = new THREE.Mesh(cloakGeo, cloakMat);
+cloak.position.set(0,0.95,-0.30);
+cloak.rotation.x=-0.10;
+cloak.castShadow=true; knight.add(cloak);
+
+// --- Меч (в правой руке) ---
+const swordGrp = new THREE.Group();
+const blade = new THREE.Mesh(new THREE.BoxGeometry(0.05,1.0,0.012), matSteel);
+blade.position.y=0.5; blade.castShadow=true; swordGrp.add(blade);
+const guard = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.04,0.05), matDarkSteel);
+guard.castShadow=true; swordGrp.add(guard);
+const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.18,16), matDarkSteel);
+hilt.position.y=-0.10; swordGrp.add(hilt);
+const pommel = new THREE.Mesh(sphere(0.045,24), matDarkSteel);
+pommel.position.y=-0.20; swordGrp.add(pommel);
+swordGrp.position.set(0.55,0.38,0.02);
+swordGrp.rotation.z = -0.06;
+knight.add(swordGrp);
+
+scene.add(knight);
+
+/* ============================================================
+   4. СВЕТ
+   ============================================================ */
+// Rim-light сзади (холодный)
+const rim = new THREE.DirectionalLight(0x6b8cff, 3.0);
+rim.position.set(2.5, 4.0, -3.0);
+rim.castShadow = true;
+rim.shadow.mapSize.set(2048,2048);
+rim.shadow.camera.near=0.5; rim.shadow.camera.far=15;
+rim.shadow.bias = -0.0004;
+scene.add(rim);
+
+// Key (тёплый, спереди-слева)
+const key = new THREE.SpotLight(0xffb066, 18, 12, Math.PI/6, 0.5, 1.5);
+key.position.set(-2.2, 3.0, 2.5);
+key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);
+key.shadow.bias=-0.0003;
+scene.add(key);
+
+// Fill (слабый, снизу-сзади)
+const fill = new THREE.PointLight(0x445577, 1.2, 8);
+fill.position.set(0, 0.5, -2.0);
+scene.add(fill);
+
+// Свечение визора
+const visorLight = new THREE.PointLight(0xff7a1a, 0.8, 2.5, 2);
+visorLight.position.set(0, 1.74, 0.45);
+scene.add(visorLight);
+
+// Ambient-hemi для металла
+const hemi = new THREE.HemisphereLight(0x223344, 0x0a0805, 0.25);
+scene.add(hemi);
+
+/* ============================================================
+   5. ЧАСТИЦЫ ПЫЛИ
+   ============================================================ */
+const DUST = 1200;
+const dustGeo = new THREE.BufferGeometry();
+const dustPos = new Float32Array(DUST*3);
+const dustSpd = new Float32Array(DUST);
+for(let i=0;i<DUST;i++){
+  dustPos[i*3]   = (Math.random()-0.5)*6;
+  dustPos[i*3+1] = Math.random()*4;
+  dustPos[i*3+2] = (Math.random()-0.5)*4 - 1;
+  dustSpd[i]     = 0.02+Math.random()*0.06;
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos,3));
+const dustMat = new THREE.PointsMaterial({
+  color:0xffd9a0, size:0.015, transparent:true, opacity:0.0,
+  blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:true
+});
+const dust = new THREE.Points(dustGeo, dustMat);
+scene.add(dust);
+
+/* ============================================================
+   6. ПОСТОБРАБОТКА (Bloom, Film, цветокор)
+   ============================================================ */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight), 1.2, 0.5, 0.85);
+composer.addPass(bloom);
+
+const film = new FilmPass(0.35, false);
+composer.addPass(film);
+
+// Финальный грейд: виньетка + лёгкая хроматика + гамма
+const grade = {
+  uniforms:{
+    tDiffuse:{value:null},
+    time:{value:0},
+    vignette:{value:0.0}
+  },
+  vertexShader:`varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader:`
+    uniform sampler2D tDiffuse; uniform float time; uniform float vignette;
+    varying vec2 vUv;
+    void main(){
+      vec2 uv=vUv;
+      // хроматика
+      float ch=0.0015;
+      vec3 c;
+      c.r=texture2D(tDiffuse,uv+vec2(ch,0)).r;
+      c.g=texture2D(tDiffuse,uv).g;
+      c.b=texture2D(tDiffuse,uv-vec2(ch,0)).b;
+      // виньетка
+      float d=distance(uv,vec2(0.5));
+      c*=smoothstep(0.9,0.3,d);
+      // затемнение при выходе (vignette управляется из JS)
+      c*=vignette;
+      gl_FragColor=vec4(c,1.0);
+    }`
+};
+const gradePass = new ShaderPass(grade);
+composer.addPass(gradePass);
+
+/* ============================================================
+   7. АНИМАЦИЯ (30-секундный цикл)
+   ============================================================ */
+const start = performance.now();
+const DURATION = 30.0;
+const clock = new THREE.Clock();
+const quoteEl = document.getElementById('quote');
+const QUOTE = '«Свет не изгоняет тьму — он лишь показывает, где она была»';
+let quoteState = 0; // 0=скрыто, 1=печатается, 2=видно
+
+function smoothstep(a,b,x){ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); }
+
+function animate(){
+  requestAnimationFrame(animate);
+  const t = ((performance.now()-start)/1000) % DURATION;
+  clock.getDelta();
+
+  // --- фазы ---
+  const reveal    = smoothstep(2.0, 9.0, t);           // 2-9с: выход из тьмы
+  const breath    = 0.5+0.5*Math.sin(t*1.1);           // дыхание
+  const visorOn   = smoothstep(9.5, 13.0, t);          // визор загорается
+  const endFade   = 1.0 - smoothstep(27.0, 30.0, t);    // затухание
+
+  // --- камера-долли ---
+  const camZ = 4.6 - 0.6*smoothstep(0,10,t) - 0.15*smoothstep(10,25,t);
+  camera.position.z = camZ;
+  camera.position.y = 1.10 + 0.03*Math.sin(t*0.5);
+  camera.position.x = 0.10*Math.sin(t*0.3);
+  camera.lookAt(0, 1.15 + 0.02*breath, 0);
+
+  // --- выход рыцаря из тьмы ---
+  const baseY = -2.0 + 2.0*reveal;   // снизу вверх
+  knight.position.y = baseY;
+  knight.rotation.y = 0.15*Math.sin(t*0.6) + 0.05;
+  // наклон торса при "дыхании"
+  chest.scale.z = 0.65 + 0.02*breath;
+  torso.scale.x = 1.0 + 0.015*breath;
+
+  // голова поворачивается к камере
+  helmet.rotation.y = 0.10*Math.sin(t*0.7);
+  visor.position.y = 1.74 + 0.004*breath;
+
+  // плащ колышется (передаём время в шейдер)
+  if(cloakMat.userData.sh) cloakMat.userData.sh.uniforms.time.value = t;
+  cloak.rotation.x = -0.10 + 0.04*Math.sin(t*0.9);
+
+  // меч слегка покачивается
+  swordGrp.rotation.z = -0.06 + 0.02*Math.sin(t*1.3);
+
+  // --- визор загорается ---
+  visorMat.color.setRGB(1.0, 0.48+0.1*breath, 0.10).multiplyScalar(0.5+visorOn*(1.0+0.4*breath));
+  visorLight.intensity = visorOn*(1.2+0.5*breath);
+  visor.scale.x = 0.9 + 0.15*visorOn;
+
+  // --- туман / атмосфера ---
+  scene.fog.density = 0.06 + 0.10*(1.0-reveal) + 0.04*(1.0-visorOn);
+
+  // --- пыль ---
+  dustMat.opacity = 0.5*reveal*endFade;
+  const pos = dustGeo.attributes.position.array;
+  for(let i=0;i<DUST;i++){
+    pos[i*3+1] += dustSpd[i]*0.01;
+    pos[i*3]   += Math.sin(t*0.5+i)*0.0006;
+    if(pos[i*3+1]>4) pos[i*3+1]=0;
+  }
+  dustGeo.attributes.position.needsUpdate = true;
+
+  // --- грейд / затухание ---
+  gradePass.uniforms.time.value = t;
+  gradePass.uniforms.vignette.value = smoothstep(0.0,2.0,t) * endFade;
+
+  // --- цитата ---
+  handleQuote(t);
+
+  composer.render();
+}
+
+function handleQuote(t){
+  // печатаем на 14-24 сек
+  if(t>14 && t<24){
+    if(quoteState===0){ quoteState=1; typeText(QUOTE); }
+    quoteEl.style.opacity = 1;
+  } else if(t>=24 && t<27){
+    quoteEl.style.opacity = 1;
+  } else {
+    quoteEl.style.opacity = 0;
+    if(t<13) quoteState=0;
+  }
+}
+
+let typingTimer=null;
+function typeText(text){
+  clearInterval(typingTimer);
+  quoteEl.textContent = '';
+  let i=0;
+  typingTimer = setInterval(()=>{
+    if(i>=text.length){ clearInterval(typingTimer); return; }
+    quoteEl.textContent = text.slice(0,++i);
+  }, 55);
+}
+
+/* ============================================================
+   8. РЕСАЙЗ + СТАРТ
+   ============================================================ */
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
+});
+
+animate();
+</script>
+</body>
+</html>

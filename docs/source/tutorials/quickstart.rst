@@ -1,5 +1,5 @@
 ==========
-Quickstart
+Quickstarts
 ==========
 
 .. note::
